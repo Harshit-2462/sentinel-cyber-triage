@@ -3,6 +3,7 @@ import { sentinelApi } from "./api/sentinelApi";
 import AppShell from "./components/layout/AppShell";
 import EmptyState from "./components/common/EmptyState";
 import SocOverview from "./pages/SocOverview";
+import AlertCenter from "./pages/AlertCenter";
 
 const PAGE_TITLES = {
   overview: "SOC Overview Dashboard",
@@ -23,6 +24,7 @@ export default function App() {
   const [error, setError] = useState("");
   const [isLoadingBatch, setIsLoadingBatch] = useState(false);
   const [bannerMessage, setBannerMessage] = useState("");
+  const [refreshKey, setRefreshKey] = useState(0);
 
   const fetchOverview = useCallback(async () => {
     setLoading(true);
@@ -34,6 +36,7 @@ export default function App() {
       ]);
       setAiMode(healthData.ai_mode || "deterministic");
       setOverview(overviewData);
+      setRefreshKey((k) => k + 1);
     } catch (err) {
       setError(err.message || "Failed to load Sentinel backend data.");
     } finally {
@@ -82,6 +85,8 @@ export default function App() {
           onRetry={fetchOverview}
           onNavigate={setActivePage}
         />
+      ) : activePage === "alerts" ? (
+        <AlertCenter refreshKey={refreshKey} />
       ) : (
         <EmptyState
           title={`${PAGE_TITLES[activePage]} — Next Milestone`}
