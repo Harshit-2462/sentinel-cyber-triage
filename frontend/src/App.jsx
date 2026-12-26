@@ -6,6 +6,7 @@ import SocOverview from "./pages/SocOverview";
 import AlertCenter from "./pages/AlertCenter";
 import IncidentManagement from "./pages/IncidentManagement";
 import IncidentInvestigation from "./pages/IncidentInvestigation";
+import AiTriageCenter from "./pages/AiTriageCenter";
 
 const PAGE_TITLES = {
   overview: "SOC Overview Dashboard",
@@ -114,6 +115,13 @@ export default function App() {
             onSelectIncident={(id) => setSelectedIncidentId(id)}
           />
         )
+      ) : activePage === "triage" ? (
+        <AiTriageCenter
+          selectedIncidentId={selectedIncidentId}
+          onSelectIncident={setSelectedIncidentId}
+          onTicketCreated={fetchOverview}
+          refreshKey={refreshKey}
+        />
       ) : (
         <EmptyState
           title={`${PAGE_TITLES[activePage]} — Next Milestone`}
