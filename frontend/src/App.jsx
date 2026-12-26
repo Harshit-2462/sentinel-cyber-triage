@@ -10,6 +10,7 @@ import AiTriageCenter from "./pages/AiTriageCenter";
 import ApprovalQueue from "./pages/ApprovalQueue";
 import IncidentReports from "./pages/IncidentReports";
 import AuditLogs from "./pages/AuditLogs";
+import PlaybooksAbout from "./pages/PlaybooksAbout";
 
 const PAGE_TITLES = {
   overview: "SOC Overview Dashboard",
@@ -145,10 +146,7 @@ export default function App() {
       ) : activePage === "audit" ? (
         <AuditLogs refreshKey={refreshKey} />
       ) : (
-        <EmptyState
-          title={`${PAGE_TITLES[activePage]} — Next Milestone`}
-          description="This SOC view will be wired to the live backend API in the next round."
-        />
+        <PlaybooksAbout aiMode={aiMode} />
       )}
     </AppShell>
   );
