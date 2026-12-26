@@ -4,6 +4,7 @@ import AppShell from "./components/layout/AppShell";
 import EmptyState from "./components/common/EmptyState";
 import SocOverview from "./pages/SocOverview";
 import AlertCenter from "./pages/AlertCenter";
+import IncidentManagement from "./pages/IncidentManagement";
 
 const PAGE_TITLES = {
   overview: "SOC Overview Dashboard",
@@ -25,6 +26,7 @@ export default function App() {
   const [isLoadingBatch, setIsLoadingBatch] = useState(false);
   const [bannerMessage, setBannerMessage] = useState("");
   const [refreshKey, setRefreshKey] = useState(0);
+  const [selectedIncidentId, setSelectedIncidentId] = useState("");
 
   const fetchOverview = useCallback(async () => {
     setLoading(true);
@@ -86,7 +88,19 @@ export default function App() {
           onNavigate={setActivePage}
         />
       ) : activePage === "alerts" ? (
-        <AlertCenter refreshKey={refreshKey} onDataChanged={fetchOverview} />
+        <AlertCenter
+          refreshKey={refreshKey}
+          onDataChanged={fetchOverview}
+          onOpenIncident={(id) => {
+            setSelectedIncidentId(id);
+            setActivePage("incidents");
+          }}
+        />
+      ) : activePage === "incidents" ? (
+        <IncidentManagement
+          refreshKey={refreshKey}
+          onSelectIncident={(id) => setSelectedIncidentId(id)}
+        />
       ) : (
         <EmptyState
           title={`${PAGE_TITLES[activePage]} — Next Milestone`}
