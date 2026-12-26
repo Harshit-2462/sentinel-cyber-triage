@@ -8,6 +8,7 @@ import IncidentManagement from "./pages/IncidentManagement";
 import IncidentInvestigation from "./pages/IncidentInvestigation";
 import AiTriageCenter from "./pages/AiTriageCenter";
 import ApprovalQueue from "./pages/ApprovalQueue";
+import IncidentReports from "./pages/IncidentReports";
 
 const PAGE_TITLES = {
   overview: "SOC Overview Dashboard",
@@ -133,6 +134,12 @@ export default function App() {
             setSelectedIncidentId(id);
             setActivePage("incidents");
           }}
+        />
+      ) : activePage === "reports" ? (
+        <IncidentReports
+          selectedIncidentId={selectedIncidentId}
+          onSelectIncident={setSelectedIncidentId}
+          refreshKey={refreshKey}
         />
       ) : (
         <EmptyState
