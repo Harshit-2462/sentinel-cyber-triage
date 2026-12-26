@@ -5,6 +5,7 @@ import EmptyState from "./components/common/EmptyState";
 import SocOverview from "./pages/SocOverview";
 import AlertCenter from "./pages/AlertCenter";
 import IncidentManagement from "./pages/IncidentManagement";
+import IncidentInvestigation from "./pages/IncidentInvestigation";
 
 const PAGE_TITLES = {
   overview: "SOC Overview Dashboard",
@@ -97,10 +98,22 @@ export default function App() {
           }}
         />
       ) : activePage === "incidents" ? (
-        <IncidentManagement
-          refreshKey={refreshKey}
-          onSelectIncident={(id) => setSelectedIncidentId(id)}
-        />
+        selectedIncidentId ? (
+          <IncidentInvestigation
+            incidentId={selectedIncidentId}
+            onBack={() => setSelectedIncidentId("")}
+            onOpenTriage={(id) => {
+              setSelectedIncidentId(id);
+              setActivePage("triage");
+            }}
+            onOpenApprovals={() => setActivePage("approvals")}
+          />
+        ) : (
+          <IncidentManagement
+            refreshKey={refreshKey}
+            onSelectIncident={(id) => setSelectedIncidentId(id)}
+          />
+        )
       ) : (
         <EmptyState
           title={`${PAGE_TITLES[activePage]} — Next Milestone`}
