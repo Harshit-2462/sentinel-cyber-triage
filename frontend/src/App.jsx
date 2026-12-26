@@ -74,8 +74,10 @@ export default function App() {
       pageTitle={PAGE_TITLES[activePage]}
       pendingCount={overview?.kpis?.pending_approvals || 0}
       aiMode={aiMode}
+      isConnected={!error}
       isLoadingBatch={isLoadingBatch}
       bannerMessage={bannerMessage}
+      onDismissBanner={() => setBannerMessage("")}
       onNavigate={setActivePage}
       onLoadSynthetic={handleLoadSynthetic}
       onRefresh={fetchOverview}

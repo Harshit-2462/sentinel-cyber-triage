@@ -3,6 +3,7 @@ import { Database, RefreshCw, ShieldCheck } from "lucide-react";
 export default function TopBar({
   pageTitle,
   aiMode = "deterministic",
+  isConnected = true,
   isLoadingBatch = false,
   onLoadSynthetic,
   onRefresh,
@@ -13,6 +14,14 @@ export default function TopBar({
         <h1 className="text-sm font-semibold text-gray-100 truncate">
           {pageTitle}
         </h1>
+        <span className="hidden md:inline-flex items-center gap-1.5 px-2 py-0.5 rounded border border-soc-borderBright bg-soc-panel text-[11px] font-mono text-gray-300">
+          <span
+            className={`w-2 h-2 rounded-full ${
+              isConnected ? "bg-emerald-400 animate-pulse" : "bg-red-400"
+            }`}
+          />
+          {isConnected ? "API LIVE" : "OFFLINE"}
+        </span>
         <span className="hidden sm:inline-flex items-center gap-1.5 px-2 py-0.5 rounded border border-soc-borderBright bg-soc-panel text-[11px] font-mono text-gray-300">
           <ShieldCheck className="w-3.5 h-3.5 text-soc-cyan" />
           AI: {aiMode.toUpperCase()}

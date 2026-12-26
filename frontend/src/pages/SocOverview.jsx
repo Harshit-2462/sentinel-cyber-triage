@@ -60,6 +60,7 @@ export default function SocOverview({
           subtext="Synthetic ingested"
           icon={Bell}
           accent="cyan"
+          onClick={() => onNavigate("alerts")}
         />
         <KpiCard
           label="Open Incidents"
@@ -67,6 +68,7 @@ export default function SocOverview({
           subtext="Awaiting triage/review"
           icon={Layers}
           accent="amber"
+          onClick={() => onNavigate("incidents")}
         />
         <KpiCard
           label="High Priority"
@@ -74,6 +76,7 @@ export default function SocOverview({
           subtext="HIGH & CRITICAL"
           icon={AlertOctagon}
           accent="red"
+          onClick={() => onNavigate("incidents")}
         />
         <KpiCard
           label="Pending Approvals"
@@ -81,6 +84,7 @@ export default function SocOverview({
           subtext="Human gate active"
           icon={Clock}
           accent="amber"
+          onClick={() => onNavigate("approvals")}
         />
         <KpiCard
           label="Reviewed / Resolved"
@@ -88,6 +92,7 @@ export default function SocOverview({
           subtext="Human decisions"
           icon={CheckCircle2}
           accent="emerald"
+          onClick={() => onNavigate("reports")}
         />
       </div>
 
