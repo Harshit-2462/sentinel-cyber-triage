@@ -1,17 +1,35 @@
+import { useState } from "react";
+import AppShell from "./components/layout/AppShell";
+import EmptyState from "./components/common/EmptyState";
+
+const PAGE_TITLES = {
+  overview: "SOC Overview Dashboard",
+  alerts: "Alert Center",
+  incidents: "Incident Management",
+  triage: "AI Triage Recommendations",
+  approvals: "Analyst Approval Queue",
+  reports: "Incident Reports",
+  audit: "Audit Logs",
+  playbooks: "Playbook Center & About Sentinel",
+};
+
 export default function App() {
+  const [activePage, setActivePage] = useState("overview");
+
   return (
-    <div className="min-h-screen bg-soc-bg text-gray-100 flex items-center justify-center p-6">
-      <div className="border border-soc-border bg-soc-surface rounded-lg p-6 max-w-md w-full">
-        <p className="text-xs font-mono uppercase tracking-wider text-soc-cyan mb-2">
-          Sentinel SOC Platform
-        </p>
-        <h1 className="text-lg font-semibold text-gray-100">
-          Frontend Design System Initialized
-        </h1>
-        <p className="text-sm text-gray-400 mt-1">
-          Smarter Incident Triage. Human-Controlled Response.
-        </p>
-      </div>
-    </div>
+    <AppShell
+      activePage={activePage}
+      pageTitle={PAGE_TITLES[activePage]}
+      pendingCount={0}
+      aiMode="deterministic"
+      onNavigate={setActivePage}
+      onLoadSynthetic={() => {}}
+      onRefresh={() => {}}
+    >
+      <EmptyState
+        title={`${PAGE_TITLES[activePage]} — Shell Ready`}
+        description="Layout and reusable SOC components are mounted. Page views will be wired in the next milestone."
+      />
+    </AppShell>
   );
 }
