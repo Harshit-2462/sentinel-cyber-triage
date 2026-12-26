@@ -9,6 +9,7 @@ import IncidentInvestigation from "./pages/IncidentInvestigation";
 import AiTriageCenter from "./pages/AiTriageCenter";
 import ApprovalQueue from "./pages/ApprovalQueue";
 import IncidentReports from "./pages/IncidentReports";
+import AuditLogs from "./pages/AuditLogs";
 
 const PAGE_TITLES = {
   overview: "SOC Overview Dashboard",
@@ -141,6 +142,8 @@ export default function App() {
           onSelectIncident={setSelectedIncidentId}
           refreshKey={refreshKey}
         />
+      ) : activePage === "audit" ? (
+        <AuditLogs refreshKey={refreshKey} />
       ) : (
         <EmptyState
           title={`${PAGE_TITLES[activePage]} — Next Milestone`}
