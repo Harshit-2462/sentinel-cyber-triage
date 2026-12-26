@@ -11,6 +11,7 @@ SCHEMA_SQL = """
 CREATE TABLE IF NOT EXISTS alerts (
     id TEXT PRIMARY KEY,
     timestamp TEXT NOT NULL,
+    source TEXT NOT NULL DEFAULT 'synthetic-feed',
     source_ip TEXT,
     dest_ip TEXT,
     host TEXT NOT NULL,
@@ -18,7 +19,10 @@ CREATE TABLE IF NOT EXISTS alerts (
     rule_name TEXT NOT NULL,
     category TEXT NOT NULL,
     severity TEXT NOT NULL,
+    description TEXT NOT NULL DEFAULT '',
+    evidence_json TEXT NOT NULL DEFAULT '{}',
     raw_log TEXT NOT NULL,
+    prompt_injection_detected INTEGER NOT NULL DEFAULT 0,
     status TEXT NOT NULL DEFAULT 'NEW',
     created_at TEXT NOT NULL
 );
@@ -49,8 +53,12 @@ CREATE TABLE IF NOT EXISTS playbooks (
     name TEXT NOT NULL,
     category TEXT NOT NULL,
     risk_level TEXT NOT NULL,
+    version TEXT NOT NULL DEFAULT '1.0.0',
+    reference_source TEXT NOT NULL DEFAULT '',
+    trigger_conditions_json TEXT NOT NULL DEFAULT '[]',
     description TEXT NOT NULL,
-    steps_json TEXT NOT NULL
+    steps_json TEXT NOT NULL,
+    limitations TEXT NOT NULL DEFAULT ''
 );
 
 CREATE TABLE IF NOT EXISTS approval_requests (
