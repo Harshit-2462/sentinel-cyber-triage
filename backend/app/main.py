@@ -6,14 +6,18 @@ from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
 
 from app.config import get_settings
-from app.database import check_db_health, init_db
+from app.database import check_db_health, get_connection, init_db
+from app.routes import alerts, approvals, audit, incidents, overview, playbooks, triage
 from app.schemas import HealthResponse
+from app.services.ingestor import seed_playbooks_from_catalog
 
 
 @asynccontextmanager
 async def lifespan(_: FastAPI):
-    """Initialize SQLite storage on application startup."""
+    """Initialize SQLite storage and seed curated playbooks on startup."""
     init_db()
+    with get_connection() as conn:
+        seed_playbooks_from_catalog(conn)
     yield
 
 
@@ -32,6 +36,14 @@ app.add_middleware(
     allow_methods=["*"],
     allow_headers=["*"],
 )
+
+app.include_router(overview.router)
+app.include_router(alerts.router)
+app.include_router(incidents.router)
+app.include_router(triage.router)
+app.include_router(playbooks.router)
+app.include_router(approvals.router)
+app.include_router(audit.router)
 
 
 @app.get("/api/health", response_model=HealthResponse, tags=["System"])
