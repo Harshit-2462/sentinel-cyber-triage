@@ -1,6 +1,8 @@
-import { useState } from "react";
+import { useCallback, useEffect, useState } from "react";
+import { sentinelApi } from "./api/sentinelApi";
 import AppShell from "./components/layout/AppShell";
 import EmptyState from "./components/common/EmptyState";
+import SocOverview from "./pages/SocOverview";
 
 const PAGE_TITLES = {
   overview: "SOC Overview Dashboard",
@@ -15,21 +17,77 @@ const PAGE_TITLES = {
 
 export default function App() {
   const [activePage, setActivePage] = useState("overview");
+  const [overview, setOverview] = useState(null);
+  const [aiMode, setAiMode] = useState("deterministic");
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
+  const [isLoadingBatch, setIsLoadingBatch] = useState(false);
+  const [bannerMessage, setBannerMessage] = useState("");
+
+  const fetchOverview = useCallback(async () => {
+    setLoading(true);
+    setError("");
+    try {
+      const [healthData, overviewData] = await Promise.all([
+        sentinelApi.getHealth(),
+        sentinelApi.getOverview(),
+      ]);
+      setAiMode(healthData.ai_mode || "deterministic");
+      setOverview(overviewData);
+    } catch (err) {
+      setError(err.message || "Failed to load Sentinel backend data.");
+    } finally {
+      setLoading(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    fetchOverview();
+  }, [fetchOverview]);
+
+  const handleLoadSynthetic = async () => {
+    setIsLoadingBatch(true);
+    setBannerMessage("");
+    try {
+      const res = await sentinelApi.loadSyntheticBatch();
+      setBannerMessage(
+        `Loaded ${res.ingestion.inserted} new alert(s), correlated ${res.incidents_created} incident(s), and queued ${res.tickets_created} review ticket(s).`
+      );
+      await fetchOverview();
+    } catch (err) {
+      setError(err.message || "Failed to load synthetic batch.");
+    } finally {
+      setIsLoadingBatch(false);
+    }
+  };
 
   return (
     <AppShell
       activePage={activePage}
       pageTitle={PAGE_TITLES[activePage]}
-      pendingCount={0}
-      aiMode="deterministic"
+      pendingCount={overview?.kpis?.pending_approvals || 0}
+      aiMode={aiMode}
+      isLoadingBatch={isLoadingBatch}
+      bannerMessage={bannerMessage}
       onNavigate={setActivePage}
-      onLoadSynthetic={() => {}}
-      onRefresh={() => {}}
+      onLoadSynthetic={handleLoadSynthetic}
+      onRefresh={fetchOverview}
     >
-      <EmptyState
-        title={`${PAGE_TITLES[activePage]} — Shell Ready`}
-        description="Layout and reusable SOC components are mounted. Page views will be wired in the next milestone."
-      />
+      {activePage === "overview" ? (
+        <SocOverview
+          overview={overview}
+          loading={loading}
+          error={error}
+          onLoadSynthetic={handleLoadSynthetic}
+          onRetry={fetchOverview}
+          onNavigate={setActivePage}
+        />
+      ) : (
+        <EmptyState
+          title={`${PAGE_TITLES[activePage]} — Next Milestone`}
+          description="This SOC view will be wired to the live backend API in the next round."
+        />
+      )}
     </AppShell>
   );
 }
