@@ -1,12 +1,13 @@
 import { useCallback, useEffect, useState } from "react";
-import { Search, ShieldAlert, X } from "lucide-react";
+import { Plus, Search, ShieldAlert, X } from "lucide-react";
 import { sentinelApi } from "../api/sentinelApi";
+import CustomAlertModal from "../components/triage/CustomAlertModal";
 import SeverityBadge from "../components/common/SeverityBadge";
 import StatusBadge from "../components/common/StatusBadge";
 import EmptyState from "../components/common/EmptyState";
 import LoadingSkeleton from "../components/common/LoadingSkeleton";
 
-export default function AlertCenter({ onOpenIncident, refreshKey }) {
+export default function AlertCenter({ onOpenIncident, onDataChanged, refreshKey }) {
   const [alerts, setAlerts] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
@@ -14,6 +15,7 @@ export default function AlertCenter({ onOpenIncident, refreshKey }) {
   const [severity, setSeverity] = useState("ALL");
   const [status, setStatus] = useState("ALL");
   const [selectedAlert, setSelectedAlert] = useState(null);
+  const [showIngestModal, setShowIngestModal] = useState(false);
 
   const loadAlerts = useCallback(async () => {
     setLoading(true);
@@ -67,6 +69,14 @@ export default function AlertCenter({ onOpenIncident, refreshKey }) {
           <option value="NEW">NEW</option>
           <option value="CORRELATED">CORRELATED</option>
         </select>
+
+        <button
+          onClick={() => setShowIngestModal(true)}
+          className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-medium bg-soc-panel border border-soc-borderBright text-gray-200 hover:border-soc-cyan/50 hover:text-soc-cyan transition-colors"
+        >
+          <Plus className="w-3.5 h-3.5" />
+          Simulate Alert
+        </button>
       </div>
 
       {loading ? (
@@ -198,6 +208,15 @@ export default function AlertCenter({ onOpenIncident, refreshKey }) {
           </div>
         </div>
       )}
+
+      <CustomAlertModal
+        open={showIngestModal}
+        onClose={() => setShowIngestModal(false)}
+        onCreated={() => {
+          loadAlerts();
+          onDataChanged?.();
+        }}
+      />
     </div>
   );
 }

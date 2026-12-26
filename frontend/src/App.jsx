@@ -86,7 +86,7 @@ export default function App() {
           onNavigate={setActivePage}
         />
       ) : activePage === "alerts" ? (
-        <AlertCenter refreshKey={refreshKey} />
+        <AlertCenter refreshKey={refreshKey} onDataChanged={fetchOverview} />
       ) : (
         <EmptyState
           title={`${PAGE_TITLES[activePage]} — Next Milestone`}
