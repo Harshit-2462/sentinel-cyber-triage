@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from "react";
-import { ArrowLeft, Bot, CheckSquare, ShieldAlert } from "lucide-react";
+import { ArrowLeft, Bot, CheckSquare, Globe, ShieldAlert } from "lucide-react";
 import { sentinelApi } from "../api/sentinelApi";
 import SeverityBadge from "../components/common/SeverityBadge";
 import StatusBadge from "../components/common/StatusBadge";
@@ -14,6 +14,7 @@ export default function IncidentInvestigation({
   onOpenApprovals,
 }) {
   const [detail, setDetail] = useState(null);
+  const [iocs, setIocs] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
 
@@ -22,8 +23,12 @@ export default function IncidentInvestigation({
     setLoading(true);
     setError("");
     try {
-      const data = await sentinelApi.getIncidentDetail(incidentId);
-      setDetail(data);
+      const [detailData, iocData] = await Promise.all([
+        sentinelApi.getIncidentDetail(incidentId),
+        sentinelApi.getIncidentIocs(incidentId),
+      ]);
+      setDetail(detailData);
+      setIocs(iocData);
     } catch (err) {
       setError(err.message || "Failed to load incident details.");
     } finally {
@@ -123,6 +128,51 @@ export default function IncidentInvestigation({
           {incident.explanation}
         </div>
       </div>
+
+      {iocs && (
+        <div className="bg-soc-surface border border-soc-border rounded-lg p-5 space-y-3">
+          <div className="flex items-center justify-between">
+            <h3 className="text-xs font-mono uppercase tracking-wider text-gray-300 flex items-center gap-2">
+              <Globe className="w-4 h-4 text-soc-cyan" />
+              Extracted IOC & Read-Only Threat Intel
+            </h3>
+            <span className="text-[10px] font-mono text-gray-500">
+              SYNTHETIC TI FEED
+            </span>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs">
+            {[...(iocs.ip_indicators || []), ...(iocs.domain_indicators || [])].map(
+              (item) => {
+                const repStyle =
+                  item.reputation === "MALICIOUS"
+                    ? "bg-red-500/15 text-red-400 border-red-500/30"
+                    : item.reputation === "SUSPICIOUS"
+                    ? "bg-amber-500/15 text-amber-300 border-amber-500/30"
+                    : item.reputation === "BENIGN"
+                    ? "bg-emerald-500/15 text-emerald-400 border-emerald-500/30"
+                    : "bg-soc-panel text-gray-300 border-soc-borderBright";
+                return (
+                  <div
+                    key={item.indicator}
+                    className="bg-soc-bg border border-soc-border rounded-md p-3 space-y-1"
+                  >
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="font-mono text-soc-cyan">{item.indicator}</span>
+                      <span
+                        className={`px-1.5 py-0.5 rounded border text-[10px] font-mono ${repStyle}`}
+                      >
+                        {item.reputation}
+                      </span>
+                    </div>
+                    <div className="text-[11px] text-gray-400">{item.note}</div>
+                  </div>
+                );
+              }
+            )}
+          </div>
+        </div>
+      )}
 
       <div className="bg-soc-surface border border-soc-border rounded-lg p-5 space-y-4">
         <div className="flex items-center justify-between">
