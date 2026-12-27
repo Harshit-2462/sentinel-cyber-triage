@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from "react";
 import { Bot, CheckSquare, ShieldAlert, ShieldCheck } from "lucide-react";
 import { sentinelApi } from "../api/sentinelApi";
 import SeverityBadge from "../components/common/SeverityBadge";
+import ConfidenceBar from "../components/common/ConfidenceBar";
 import EmptyState from "../components/common/EmptyState";
 import LoadingSkeleton from "../components/common/LoadingSkeleton";
 
@@ -159,6 +160,11 @@ export default function AiTriageCenter({
                   </div>
                 </div>
               )}
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <ConfidenceBar label="Risk Score" value={triage.risk_score} tone="risk" />
+                <ConfidenceBar label="Triage Confidence" value={triage.confidence} tone="cyan" />
+              </div>
 
               <div className="space-y-1.5">
                 <div className="text-[11px] font-mono uppercase text-gray-400">

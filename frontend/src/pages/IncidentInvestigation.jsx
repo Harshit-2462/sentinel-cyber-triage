@@ -3,6 +3,7 @@ import { ArrowLeft, Bot, CheckSquare, ShieldAlert } from "lucide-react";
 import { sentinelApi } from "../api/sentinelApi";
 import SeverityBadge from "../components/common/SeverityBadge";
 import StatusBadge from "../components/common/StatusBadge";
+import ConfidenceBar from "../components/common/ConfidenceBar";
 import EmptyState from "../components/common/EmptyState";
 import LoadingSkeleton from "../components/common/LoadingSkeleton";
 
@@ -98,16 +99,10 @@ export default function IncidentInvestigation({
             <div className="font-mono text-gray-200 mt-0.5">{incident.category}</div>
           </div>
           <div>
-            <div className="text-[11px] font-mono text-gray-500">RISK SCORE</div>
-            <div className="font-mono text-gray-200 tabular-nums mt-0.5">
-              {incident.risk_score} / 100
-            </div>
+            <ConfidenceBar label="Risk Score" value={incident.risk_score} tone="risk" />
           </div>
           <div>
-            <div className="text-[11px] font-mono text-gray-500">CONFIDENCE</div>
-            <div className="font-mono text-gray-200 tabular-nums mt-0.5">
-              {incident.confidence}%
-            </div>
+            <ConfidenceBar label="Confidence" value={incident.confidence} tone="cyan" />
           </div>
           <div>
             <div className="text-[11px] font-mono text-gray-500">TICKET STATUS</div>
