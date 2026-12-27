@@ -35,7 +35,8 @@ Small organisations and lean IT teams frequently receive security alerts or susp
 - **AI-Assisted Triage Recommendations:** Produces evidence-based summaries, highlights uncertainty, and operates 100% offline via deterministic fallback (`deterministic` mode) or optional OpenAI-compatible enrichment (`hybrid` mode) with strict JSON schema validation.
 - **Mandatory Human Approval Queue:** Every recommendation enters `PENDING_APPROVAL`. Analysts can **Approve (Simulated)**, **Reject**, or **Mark for Further Review** with mandatory name and rationale.
 - **Incident Reports & Export:** Generates structured reports combining evidence, timeline, playbook, and human decision, exportable as **JSON** or **Markdown**.
-- **Immutable Audit Trail:** Records every alert ingestion, prompt-injection detection, correlation, classification, playbook retrieval, recommendation, and analyst decision.
+- **Immutable Audit Trail (SHA-256 Hash-Chained):** Records every alert ingestion, prompt-injection detection, correlation, classification, playbook retrieval, recommendation, and analyst decision with cryptographic `prev_hash` → `entry_hash` verification (`/api/audit/verify`).
+- **Response SLA & IOC Threat Intel:** Computes deterministic response SLAs (`CRITICAL` 15m, `HIGH` 1h, `MEDIUM` 4h, `LOW` 24h) and offline read-only IOC reputation enrichment (`/api/incidents/{id}/iocs`), plus an on-demand **Tabletop Attack Simulator** and **OWASP LLM01 Guard Sandbox**.
 
 ## 5. Architecture
 
@@ -59,7 +60,7 @@ SQLite Database (sentinel.db)
 - **Backend:** Python, FastAPI, Uvicorn, Pydantic, HTTPX
 - **Database:** SQLite (`WAL` mode + foreign keys)
 - **Frontend:** React 18, Vite, Tailwind CSS, Lucide Icons
-- **Testing:** Pytest (19 unit, security, and end-to-end API tests)
+- **Testing:** Pytest (40 unit, security, cryptographic integrity, and end-to-end API tests)
 
 ## 7. Installation & Local Setup
 
