@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from "react";
-import { Check, Copy, Plus, RotateCcw, Search, ShieldAlert, X } from "lucide-react";
+import { Check, Copy, Plus, RotateCcw, Search, ShieldAlert, X, Zap } from "lucide-react";
 import { sentinelApi } from "../api/sentinelApi";
 import CustomAlertModal from "../components/triage/CustomAlertModal";
 import SeverityBadge from "../components/common/SeverityBadge";
@@ -17,6 +17,20 @@ export default function AlertCenter({ onOpenIncident, onDataChanged, refreshKey 
   const [selectedAlert, setSelectedAlert] = useState(null);
   const [showIngestModal, setShowIngestModal] = useState(false);
   const [copiedLog, setCopiedLog] = useState(false);
+  const [simulating, setSimulating] = useState("");
+
+  const handleSimulateScenario = async (scenario) => {
+    setSimulating(scenario);
+    try {
+      await sentinelApi.simulateScenario(scenario);
+      await loadAlerts();
+      onDataChanged?.();
+    } catch (err) {
+      setError(err.message || "Simulation failed.");
+    } finally {
+      setSimulating("");
+    }
+  };
 
   const hasActiveFilters = Boolean(search.trim()) || severity !== "ALL" || status !== "ALL";
   const resetFilters = () => {
@@ -105,6 +119,27 @@ export default function AlertCenter({ onOpenIncident, onDataChanged, refreshKey 
           <Plus className="w-3.5 h-3.5" />
           Simulate Alert
         </button>
+      </div>
+
+      <div className="bg-soc-surface border border-soc-border rounded-lg px-3 py-2 flex flex-wrap items-center gap-2 text-xs">
+        <span className="inline-flex items-center gap-1.5 font-mono text-[11px] text-soc-cyan mr-1">
+          <Zap className="w-3.5 h-3.5" />
+          TABLETOP SIMULATOR:
+        </span>
+        {[
+          { id: "brute_force", label: "+ SSH Brute Force" },
+          { id: "phishing", label: "+ Phishing Macro" },
+          { id: "prompt_injection", label: "+ Prompt Injection" },
+        ].map((item) => (
+          <button
+            key={item.id}
+            onClick={() => handleSimulateScenario(item.id)}
+            disabled={Boolean(simulating)}
+            className="px-2.5 py-1 rounded border border-soc-borderBright bg-soc-bg font-mono text-[11px] text-gray-200 hover:border-soc-cyan/50 hover:text-soc-cyan disabled:opacity-50 transition-colors"
+          >
+            {simulating === item.id ? "Injecting..." : item.label}
+          </button>
+        ))}
       </div>
 
       {loading ? (

@@ -39,6 +39,10 @@ export const sentinelApi = {
     request("/api/alerts/load-synthetic", { method: "POST" }),
   resetDemo: () =>
     request("/api/alerts/reset-demo", { method: "POST" }),
+  simulateScenario: (scenario) =>
+    request(`/api/alerts/simulate-scenario?scenario=${encodeURIComponent(scenario)}`, {
+      method: "POST",
+    }),
 
   getIncidents: (params = {}) => {
     const query = new URLSearchParams(
