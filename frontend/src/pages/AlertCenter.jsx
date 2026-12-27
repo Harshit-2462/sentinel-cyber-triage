@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from "react";
-import { Plus, Search, ShieldAlert, X } from "lucide-react";
+import { Check, Copy, Plus, RotateCcw, Search, ShieldAlert, X } from "lucide-react";
 import { sentinelApi } from "../api/sentinelApi";
 import CustomAlertModal from "../components/triage/CustomAlertModal";
 import SeverityBadge from "../components/common/SeverityBadge";
@@ -16,6 +16,24 @@ export default function AlertCenter({ onOpenIncident, onDataChanged, refreshKey 
   const [status, setStatus] = useState("ALL");
   const [selectedAlert, setSelectedAlert] = useState(null);
   const [showIngestModal, setShowIngestModal] = useState(false);
+  const [copiedLog, setCopiedLog] = useState(false);
+
+  const hasActiveFilters = Boolean(search.trim()) || severity !== "ALL" || status !== "ALL";
+  const resetFilters = () => {
+    setSearch("");
+    setSeverity("ALL");
+    setStatus("ALL");
+  };
+
+  const handleCopyRawLog = async (text) => {
+    try {
+      await navigator.clipboard.writeText(text || "");
+      setCopiedLog(true);
+      setTimeout(() => setCopiedLog(false), 1800);
+    } catch {
+      // clipboard unavailable
+    }
+  };
 
   const loadAlerts = useCallback(async () => {
     setLoading(true);
@@ -69,6 +87,16 @@ export default function AlertCenter({ onOpenIncident, onDataChanged, refreshKey 
           <option value="NEW">NEW</option>
           <option value="CORRELATED">CORRELATED</option>
         </select>
+
+        {hasActiveFilters && (
+          <button
+            onClick={resetFilters}
+            className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-md text-xs font-mono text-gray-300 border border-soc-border hover:border-soc-cyan/40 hover:text-soc-cyan transition-colors"
+          >
+            <RotateCcw className="w-3 h-3" />
+            Reset
+          </button>
+        )}
 
         <button
           onClick={() => setShowIngestModal(true)}
@@ -200,7 +228,27 @@ export default function AlertCenter({ onOpenIncident, onDataChanged, refreshKey 
             </div>
 
             <div className="space-y-2 text-xs">
-              <div className="text-gray-400 font-mono uppercase text-[11px]">Raw Synthetic Log</div>
+              <div className="flex items-center justify-between">
+                <span className="text-gray-400 font-mono uppercase text-[11px]">
+                  Raw Synthetic Log
+                </span>
+                <button
+                  onClick={() => handleCopyRawLog(selectedAlert.raw_log)}
+                  className="inline-flex items-center gap-1 px-2 py-0.5 rounded border border-soc-borderBright bg-soc-panel text-[11px] font-mono text-gray-300 hover:text-soc-cyan"
+                >
+                  {copiedLog ? (
+                    <>
+                      <Check className="w-3 h-3 text-emerald-400" />
+                      Copied
+                    </>
+                  ) : (
+                    <>
+                      <Copy className="w-3 h-3" />
+                      Copy
+                    </>
+                  )}
+                </button>
+              </div>
               <pre className="text-[11px] font-mono text-gray-300 bg-soc-bg border border-soc-border rounded p-3 whitespace-pre-wrap">
                 {selectedAlert.raw_log}
               </pre>
