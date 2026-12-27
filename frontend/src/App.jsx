@@ -136,6 +136,10 @@ export default function App() {
             setSelectedIncidentId(id);
             setActivePage("incidents");
           }}
+          onOpenReport={(id) => {
+            setSelectedIncidentId(id);
+            setActivePage("reports");
+          }}
         />
       ) : activePage === "reports" ? (
         <IncidentReports

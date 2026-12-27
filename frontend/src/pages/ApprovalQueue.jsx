@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from "react";
-import { Check, Eye, XCircle } from "lucide-react";
+import { Check, Eye, FileText, XCircle } from "lucide-react";
 import { sentinelApi } from "../api/sentinelApi";
 import SeverityBadge from "../components/common/SeverityBadge";
 import StatusBadge from "../components/common/StatusBadge";
@@ -15,7 +15,12 @@ const STATUS_TABS = [
   { id: "REJECTED", label: "Rejected" },
 ];
 
-export default function ApprovalQueue({ onOpenIncident, onDataChanged, refreshKey }) {
+export default function ApprovalQueue({
+  onOpenIncident,
+  onOpenReport,
+  onDataChanged,
+  refreshKey,
+}) {
   const [tickets, setTickets] = useState([]);
   const [statusFilter, setStatusFilter] = useState("ALL");
   const [loading, setLoading] = useState(true);
@@ -131,6 +136,15 @@ export default function ApprovalQueue({ onOpenIncident, onDataChanged, refreshKe
               )}
 
               <div className="flex flex-wrap items-center justify-end gap-2 pt-1">
+                {onOpenReport && (
+                  <button
+                    onClick={() => onOpenReport(tkt.incident_id)}
+                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded text-xs font-medium bg-soc-panel border border-soc-borderBright text-gray-200 hover:border-soc-cyan/50 hover:text-soc-cyan mr-auto"
+                  >
+                    <FileText className="w-3.5 h-3.5" />
+                    View Report
+                  </button>
+                )}
                 <button
                   onClick={() => setModalState({ ticket: tkt, decision: "NEEDS_REVIEW" })}
                   className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded text-xs font-medium bg-purple-500/10 border border-purple-500/30 text-purple-300 hover:bg-purple-500/20"
