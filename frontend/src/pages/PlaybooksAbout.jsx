@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { BookOpen, Lock, ShieldCheck } from "lucide-react";
+import { BookOpen, Lock, Search, ShieldCheck } from "lucide-react";
 import { sentinelApi } from "../api/sentinelApi";
 import SeverityBadge from "../components/common/SeverityBadge";
 import EmptyState from "../components/common/EmptyState";
@@ -7,8 +7,20 @@ import LoadingSkeleton from "../components/common/LoadingSkeleton";
 
 export default function PlaybooksAbout({ aiMode = "deterministic" }) {
   const [playbooks, setPlaybooks] = useState([]);
+  const [search, setSearch] = useState("");
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
+
+  const filteredPlaybooks = playbooks.filter((pb) => {
+    if (!search.trim()) return true;
+    const q = search.toLowerCase();
+    return (
+      pb.id.toLowerCase().includes(q) ||
+      pb.name.toLowerCase().includes(q) ||
+      pb.category.toLowerCase().includes(q) ||
+      pb.reference_source.toLowerCase().includes(q)
+    );
+  });
 
   useEffect(() => {
     sentinelApi
@@ -54,13 +66,25 @@ export default function PlaybooksAbout({ aiMode = "deterministic" }) {
       </div>
 
       <div className="space-y-3">
-        <div className="flex items-center gap-2 text-xs font-mono uppercase tracking-wider text-gray-300">
-          <BookOpen className="w-4 h-4 text-soc-cyan" />
-          <span>Curated & Versioned Playbooks ({playbooks.length})</span>
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div className="flex items-center gap-2 text-xs font-mono uppercase tracking-wider text-gray-300">
+            <BookOpen className="w-4 h-4 text-soc-cyan" />
+            <span>Curated & Versioned Playbooks ({filteredPlaybooks.length})</span>
+          </div>
+          <div className="relative min-w-[220px]">
+            <Search className="w-3.5 h-3.5 text-gray-400 absolute left-2.5 top-1/2 -translate-y-1/2" />
+            <input
+              type="text"
+              value={search}
+              onChange={(e) => setSearch(e.target.value)}
+              placeholder="Filter by ID, category, NIST/MITRE..."
+              className="w-full bg-soc-surface border border-soc-border rounded-md pl-8 pr-3 py-1.5 text-xs text-gray-100 placeholder-gray-500 focus:outline-none focus:border-soc-cyan"
+            />
+          </div>
         </div>
 
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
-          {playbooks.map((pb) => (
+          {filteredPlaybooks.map((pb) => (
             <div
               key={pb.id}
               className="bg-soc-surface border border-soc-border rounded-lg p-4 space-y-3"
