@@ -5,6 +5,7 @@ from fastapi import APIRouter, HTTPException, Query
 
 from app.database import get_connection
 from app.services.explainer import generate_triage_recommendation
+from app.services.ioc_enrichment import enrich_incident_iocs
 
 router = APIRouter(prefix="/api/incidents", tags=["Incidents"])
 
@@ -88,6 +89,16 @@ def get_incident_detail(incident_id: str) -> dict:
         "alerts": alerts,
         "approval_ticket": dict(ticket_row) if ticket_row else None,
     }
+
+
+@router.get("/{incident_id}/iocs")
+def get_incident_iocs(incident_id: str) -> dict:
+    """Return read-only extracted IOC indicators and synthetic reputation tags."""
+    with get_connection() as conn:
+        try:
+            return enrich_incident_iocs(conn, incident_id)
+        except ValueError as exc:
+            raise HTTPException(status_code=404, detail=str(exc)) from exc
 
 
 @router.get("/{incident_id}/report")
