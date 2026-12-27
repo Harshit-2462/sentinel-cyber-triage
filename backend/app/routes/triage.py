@@ -3,10 +3,24 @@
 from fastapi import APIRouter, HTTPException
 
 from app.database import get_connection
+from app.schemas import InjectionCheckRequest
 from app.services.approval_service import create_approval_ticket
 from app.services.explainer import generate_triage_recommendation
+from app.services.ingestor import detect_prompt_injection
 
 router = APIRouter(prefix="/api/triage", tags=["AI Triage"])
+
+
+@router.post("/check-injection")
+def check_untrusted_payload(body: InjectionCheckRequest) -> dict:
+    """Evaluate untrusted text against Sentinel's prompt-injection guard (read-only)."""
+    hits = detect_prompt_injection(body.payload)
+    return {
+        "injection_detected": len(hits) > 0,
+        "matched_patterns": hits,
+        "action_taken": "QUARANTINED_AS_UNTRUSTED_DATA" if hits else "CLEAN_TELEMETRY",
+        "permissions_modified": False,
+    }
 
 
 @router.get("/{incident_id}")

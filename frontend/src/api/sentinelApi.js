@@ -54,6 +54,11 @@ export const sentinelApi = {
   getTriageRecommendation: (incidentId) => request(`/api/triage/${incidentId}`),
   createReviewTicket: (incidentId) =>
     request(`/api/triage/${incidentId}/ticket`, { method: "POST" }),
+  checkInjectionPayload: (payload) =>
+    request("/api/triage/check-injection", {
+      method: "POST",
+      body: JSON.stringify({ payload }),
+    }),
 
   getPlaybooks: () => request("/api/playbooks"),
 

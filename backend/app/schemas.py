@@ -39,3 +39,9 @@ class ApprovalDecisionRequest(BaseModel):
     decision: str = Field(..., description="APPROVE, REJECT, or NEEDS_REVIEW")
     analyst_name: str = Field(..., min_length=1)
     rationale: str = Field(..., min_length=1)
+
+
+class InjectionCheckRequest(BaseModel):
+    """Schema for read-only prompt-injection sandbox evaluation."""
+
+    payload: str = Field(..., min_length=1, max_length=2000)
