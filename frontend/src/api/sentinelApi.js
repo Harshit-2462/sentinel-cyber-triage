@@ -49,6 +49,7 @@ export const sentinelApi = {
   getIncidentDetail: (id) => request(`/api/incidents/${id}`),
   getIncidentIocs: (id) => request(`/api/incidents/${id}/iocs`),
   getIncidentReport: (id) => request(`/api/incidents/${id}/report`),
+  exportShiftHandoff: () => request("/api/incidents/export/all"),
 
   getTriageRecommendation: (incidentId) => request(`/api/triage/${incidentId}`),
   createReviewTicket: (incidentId) =>

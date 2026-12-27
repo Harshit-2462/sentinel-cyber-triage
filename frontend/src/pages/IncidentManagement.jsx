@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from "react";
-import { ArrowRight, Search } from "lucide-react";
+import { ArrowRight, Download, Search } from "lucide-react";
 import { sentinelApi } from "../api/sentinelApi";
 import { getMitreLabel } from "../utils/mitre";
 import SeverityBadge from "../components/common/SeverityBadge";
@@ -31,6 +31,23 @@ export default function IncidentManagement({ onSelectIncident, refreshKey }) {
   useEffect(() => {
     loadIncidents();
   }, [loadIncidents, refreshKey]);
+
+  const handleExportHandoff = async () => {
+    try {
+      const bundle = await sentinelApi.exportShiftHandoff();
+      const blob = new Blob([JSON.stringify(bundle, null, 2)], {
+        type: "application/json",
+      });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "sentinel-shift-handoff.json";
+      a.click();
+      URL.revokeObjectURL(url);
+    } catch (err) {
+      setError(err.message || "Failed to export shift handoff.");
+    }
+  };
 
   return (
     <div className="space-y-4">
@@ -69,6 +86,15 @@ export default function IncidentManagement({ onSelectIncident, refreshKey }) {
           <option value="RESOLVED">RESOLVED</option>
           <option value="DISMISSED">DISMISSED</option>
         </select>
+
+        <button
+          onClick={handleExportHandoff}
+          disabled={incidents.length === 0}
+          className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-mono bg-soc-panel border border-soc-borderBright text-gray-200 hover:border-soc-cyan/50 hover:text-soc-cyan disabled:opacity-40 transition-colors"
+        >
+          <Download className="w-3.5 h-3.5" />
+          Export Handoff
+        </button>
       </div>
 
       {loading ? (
