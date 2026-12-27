@@ -82,9 +82,20 @@ CREATE TABLE IF NOT EXISTS audit_logs (
     action TEXT NOT NULL,
     target_type TEXT NOT NULL,
     target_id TEXT NOT NULL,
-    details TEXT NOT NULL
+    details TEXT NOT NULL,
+    prev_hash TEXT NOT NULL DEFAULT 'GENESIS',
+    entry_hash TEXT NOT NULL DEFAULT ''
 );
 """
+
+
+def _ensure_audit_hash_columns(conn: sqlite3.Connection) -> None:
+    """Safely migrate existing audit_logs tables to include hash-chain columns."""
+    cols = {row[1] for row in conn.execute("PRAGMA table_info(audit_logs);").fetchall()}
+    if "prev_hash" not in cols:
+        conn.execute("ALTER TABLE audit_logs ADD COLUMN prev_hash TEXT NOT NULL DEFAULT 'GENESIS';")
+    if "entry_hash" not in cols:
+        conn.execute("ALTER TABLE audit_logs ADD COLUMN entry_hash TEXT NOT NULL DEFAULT '';")
 
 
 def _resolve_db_path(db_path: Path | None = None) -> Path:
@@ -99,6 +110,7 @@ def init_db(db_path: Path | None = None) -> Path:
         conn.execute("PRAGMA foreign_keys = ON;")
         conn.execute("PRAGMA journal_mode = WAL;")
         conn.executescript(SCHEMA_SQL)
+        _ensure_audit_hash_columns(conn)
         conn.commit()
     return resolved
 
