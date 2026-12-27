@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { ShieldCheck, X } from "lucide-react";
+import { useEscapeKey } from "../../utils/useEscapeKey";
 
 const DECISION_LABELS = {
   APPROVE: {
@@ -27,6 +28,8 @@ export default function ApprovalModal({ ticket, decision, onClose, onConfirm }) 
   const [rationale, setRationale] = useState("");
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState("");
+
+  useEscapeKey(Boolean(ticket && decision), onClose);
 
   if (!ticket || !decision) return null;
   const meta = DECISION_LABELS[decision] || DECISION_LABELS.APPROVE;

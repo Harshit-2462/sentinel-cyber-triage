@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { Check, Copy, Plus, RotateCcw, Search, ShieldAlert, X, Zap } from "lucide-react";
 import { sentinelApi } from "../api/sentinelApi";
+import { useEscapeKey } from "../utils/useEscapeKey";
 import CustomAlertModal from "../components/triage/CustomAlertModal";
 import SeverityBadge from "../components/common/SeverityBadge";
 import StatusBadge from "../components/common/StatusBadge";
@@ -18,6 +19,8 @@ export default function AlertCenter({ onOpenIncident, onDataChanged, refreshKey 
   const [showIngestModal, setShowIngestModal] = useState(false);
   const [copiedLog, setCopiedLog] = useState(false);
   const [simulating, setSimulating] = useState("");
+
+  useEscapeKey(Boolean(selectedAlert), () => setSelectedAlert(null));
 
   const handleSimulateScenario = async (scenario) => {
     setSimulating(scenario);

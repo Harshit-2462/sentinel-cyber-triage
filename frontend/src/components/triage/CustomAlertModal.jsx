@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { Plus, ShieldAlert, X } from "lucide-react";
 import { sentinelApi } from "../../api/sentinelApi";
+import { useEscapeKey } from "../../utils/useEscapeKey";
 
 const INITIAL_FORM = {
   host: "app-api-03",
@@ -17,6 +18,8 @@ export default function CustomAlertModal({ open, onClose, onCreated }) {
   const [form, setForm] = useState(INITIAL_FORM);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState("");
+
+  useEscapeKey(open, onClose);
 
   if (!open) return null;
 
