@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from "react";
-import { Search, ShieldAlert } from "lucide-react";
+import { Search, ShieldAlert, ShieldCheck } from "lucide-react";
 import { sentinelApi } from "../api/sentinelApi";
 import EmptyState from "../components/common/EmptyState";
 import LoadingSkeleton from "../components/common/LoadingSkeleton";
@@ -31,6 +31,20 @@ export default function AuditLogs({ refreshKey }) {
   const [search, setSearch] = useState("");
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
+  const [chainStatus, setChainStatus] = useState(null);
+  const [verifying, setVerifying] = useState(false);
+
+  const handleVerifyChain = async () => {
+    setVerifying(true);
+    try {
+      const res = await sentinelApi.verifyAuditChain();
+      setChainStatus(res);
+    } catch (err) {
+      setChainStatus({ valid: false, reason: err.message });
+    } finally {
+      setVerifying(false);
+    }
+  };
 
   const filteredEvents = events.filter((ev) => {
     if (!search.trim()) return true;
@@ -104,8 +118,38 @@ export default function AuditLogs({ refreshKey }) {
               </option>
             ))}
           </select>
+
+          <button
+            onClick={handleVerifyChain}
+            disabled={verifying}
+            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-mono bg-soc-cyan/15 border border-soc-cyan/40 text-soc-cyan hover:bg-soc-cyan/25 disabled:opacity-50"
+          >
+            <ShieldCheck className="w-3.5 h-3.5" />
+            {verifying ? "Verifying..." : "Verify SHA-256 Chain"}
+          </button>
         </div>
       </div>
+
+      {chainStatus && (
+        <div
+          className={`px-4 py-2.5 rounded-lg border text-xs font-mono flex flex-wrap items-center justify-between gap-2 ${
+            chainStatus.valid
+              ? "bg-emerald-500/10 border-emerald-500/30 text-emerald-300"
+              : "bg-red-500/10 border-red-500/30 text-red-300"
+          }`}
+        >
+          <span>
+            {chainStatus.valid
+              ? `SHA-256 CHAIN VERIFIED (${chainStatus.checked_entries} entries intact)`
+              : `INTEGRITY ALERT: ${chainStatus.reason || "Chain mismatch"}`}
+          </span>
+          {chainStatus.latest_hash && (
+            <span className="text-[11px] text-gray-400">
+              Head: {String(chainStatus.latest_hash).slice(0, 16)}...
+            </span>
+          )}
+        </div>
+      )}
 
       {loading ? (
         <LoadingSkeleton rows={6} />

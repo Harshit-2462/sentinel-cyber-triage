@@ -72,4 +72,5 @@ export const sentinelApi = {
 
   getAuditLogs: (action = "ALL") =>
     request(`/api/audit${action && action !== "ALL" ? `?action=${action}` : ""}`),
+  verifyAuditChain: () => request("/api/audit/verify"),
 };
