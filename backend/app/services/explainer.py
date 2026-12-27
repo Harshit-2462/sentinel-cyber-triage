@@ -5,6 +5,7 @@ import sqlite3
 from typing import Any
 
 from app.config import get_settings
+from app.services.ai_adapter import try_optional_ai_enhancement
 from app.services.audit_service import record_audit_event
 from app.services.playbook_engine import retrieve_playbook_for_category
 
@@ -88,7 +89,15 @@ def generate_triage_recommendation(
     recommended_action = recommended_steps[0] if recommended_steps else "Review incident manually."
 
     settings = get_settings()
-    ai_mode = "hybrid" if settings.ai_api_key else "deterministic"
+    ai_mode = "deterministic"
+    if settings.ai_api_key:
+        enhanced = try_optional_ai_enhancement(
+            incident, alerts, playbook["name"] if playbook else "Manual Review"
+        )
+        if enhanced is not None:
+            summary = enhanced.summary
+            uncertainty = enhanced.uncertainty
+            ai_mode = "hybrid"
 
     record_audit_event(
         conn,
