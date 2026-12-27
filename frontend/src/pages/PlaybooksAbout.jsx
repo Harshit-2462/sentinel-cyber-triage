@@ -4,6 +4,7 @@ import { sentinelApi } from "../api/sentinelApi";
 import SeverityBadge from "../components/common/SeverityBadge";
 import EmptyState from "../components/common/EmptyState";
 import LoadingSkeleton from "../components/common/LoadingSkeleton";
+import PromptGuardSandbox from "../components/triage/PromptGuardSandbox";
 
 export default function PlaybooksAbout({ aiMode = "deterministic" }) {
   const [playbooks, setPlaybooks] = useState([]);
@@ -64,6 +65,8 @@ export default function PlaybooksAbout({ aiMode = "deterministic" }) {
           </ul>
         </div>
       </div>
+
+      <PromptGuardSandbox />
 
       <div className="space-y-3">
         <div className="flex flex-wrap items-center justify-between gap-3">
