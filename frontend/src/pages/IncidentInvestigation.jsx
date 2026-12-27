@@ -3,6 +3,7 @@ import { ArrowLeft, Bot, CheckSquare, Globe, ShieldAlert } from "lucide-react";
 import { sentinelApi } from "../api/sentinelApi";
 import SeverityBadge from "../components/common/SeverityBadge";
 import StatusBadge from "../components/common/StatusBadge";
+import SlaBadge from "../components/common/SlaBadge";
 import ConfidenceBar from "../components/common/ConfidenceBar";
 import EmptyState from "../components/common/EmptyState";
 import LoadingSkeleton from "../components/common/LoadingSkeleton";
@@ -92,9 +93,15 @@ export default function IncidentInvestigation({
               {incident.title}
             </h2>
           </div>
-          <div className="flex items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2">
             <SeverityBadge severity={incident.severity} />
             <StatusBadge status={incident.status} />
+            {incident.sla_target_minutes && (
+              <SlaBadge
+                targetMinutes={incident.sla_target_minutes}
+                status={incident.sla_status}
+              />
+            )}
           </div>
         </div>
 

@@ -4,6 +4,7 @@ import { sentinelApi } from "../api/sentinelApi";
 import { getMitreLabel } from "../utils/mitre";
 import SeverityBadge from "../components/common/SeverityBadge";
 import StatusBadge from "../components/common/StatusBadge";
+import SlaBadge from "../components/common/SlaBadge";
 import EmptyState from "../components/common/EmptyState";
 import LoadingSkeleton from "../components/common/LoadingSkeleton";
 
@@ -182,7 +183,15 @@ export default function IncidentManagement({ onSelectIncident, refreshKey }) {
                       {inc.alert_count}
                     </td>
                     <td className="px-4 py-2.5">
-                      <StatusBadge status={inc.status} />
+                      <div className="flex flex-wrap items-center gap-1.5">
+                        <StatusBadge status={inc.status} />
+                        {inc.sla_target_minutes && (
+                          <SlaBadge
+                            targetMinutes={inc.sla_target_minutes}
+                            status={inc.sla_status}
+                          />
+                        )}
+                      </div>
                     </td>
                     <td className="px-4 py-2.5 text-right">
                       <span className="inline-flex items-center gap-1 text-xs font-mono text-soc-cyan">
