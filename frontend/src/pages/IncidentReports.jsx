@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from "react";
-import { Download, FileText } from "lucide-react";
+import { Check, Copy, Download, FileText, Printer } from "lucide-react";
 import { sentinelApi } from "../api/sentinelApi";
 import SeverityBadge from "../components/common/SeverityBadge";
 import StatusBadge from "../components/common/StatusBadge";
@@ -63,6 +63,18 @@ export default function IncidentReports({
   const [report, setReport] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
+  const [copiedReport, setCopiedReport] = useState(false);
+
+  const handleCopyMarkdown = async () => {
+    if (!report) return;
+    try {
+      await navigator.clipboard.writeText(reportToMarkdown(report));
+      setCopiedReport(true);
+      setTimeout(() => setCopiedReport(false), 1800);
+    } catch {
+      // clipboard unavailable
+    }
+  };
 
   const loadIncidents = useCallback(async () => {
     setLoading(true);
@@ -161,7 +173,30 @@ export default function IncidentReports({
                 </h2>
               </div>
 
-              <div className="flex items-center gap-2">
+              <div className="flex flex-wrap items-center gap-2">
+                <button
+                  onClick={handleCopyMarkdown}
+                  className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded text-xs font-mono bg-soc-panel border border-soc-borderBright text-gray-200 hover:border-soc-cyan/50 hover:text-soc-cyan"
+                >
+                  {copiedReport ? (
+                    <>
+                      <Check className="w-3.5 h-3.5 text-emerald-400" />
+                      Copied
+                    </>
+                  ) : (
+                    <>
+                      <Copy className="w-3.5 h-3.5" />
+                      Copy MD
+                    </>
+                  )}
+                </button>
+                <button
+                  onClick={() => window.print()}
+                  className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded text-xs font-mono bg-soc-panel border border-soc-borderBright text-gray-200 hover:border-soc-cyan/50 hover:text-soc-cyan"
+                >
+                  <Printer className="w-3.5 h-3.5" />
+                  Print
+                </button>
                 <button
                   onClick={() =>
                     triggerDownload(
