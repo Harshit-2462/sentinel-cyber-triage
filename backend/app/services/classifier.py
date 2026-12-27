@@ -13,6 +13,19 @@ SEVERITY_RANK = {"LOW": 1, "MEDIUM": 2, "HIGH": 3, "CRITICAL": 4}
 PRIVILEGED_USERS = {"root", "admin", "administrator", "deploy", "postgres", "svc-api"}
 CRITICAL_HOST_PREFIXES = ("prod-", "db-", "auth-", "vpn-")
 
+MITRE_TACTIC_MAP = {
+    "BRUTE_FORCE": "TA0006 · Credential Access (T1110)",
+    "PHISHING_EXECUTION": "TA0001/TA0002 · Initial Access & Execution (T1566)",
+    "DATA_EXFILTRATION": "TA0010 · Exfiltration Over DNS (T1048.003)",
+    "PROMPT_INJECTION_SUSPICION": "OWASP LLM01 · Prompt Injection & Credential Access",
+    "BENIGN_ACTIVITY": "Baseline · Verified Operational Activity",
+}
+
+
+def get_mitre_tactic(category: str) -> str:
+    """Map an incident category to its MITRE ATT&CK or OWASP reference label."""
+    return MITRE_TACTIC_MAP.get(category.upper(), "TA0000 · General Security Anomaly")
+
 
 def _score_to_severity(score: int) -> str:
     if score >= 85:
@@ -85,12 +98,14 @@ def classify_incident(alerts: list[dict[str, Any]]) -> dict[str, Any]:
     final_score = max(0, min(100, score))
     final_confidence = max(0, min(99, confidence))
     final_severity = _score_to_severity(final_score)
+    primary_cat = str(alerts[0].get("category", "")).upper()
 
     explanation = " ".join(factors)
     return {
         "severity": final_severity,
         "risk_score": final_score,
         "confidence": final_confidence,
+        "mitre_tactic": get_mitre_tactic(primary_cat),
         "factors": factors,
         "explanation": explanation,
     }

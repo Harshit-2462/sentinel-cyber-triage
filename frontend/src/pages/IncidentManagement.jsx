@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { ArrowRight, Search } from "lucide-react";
 import { sentinelApi } from "../api/sentinelApi";
+import { getMitreLabel } from "../utils/mitre";
 import SeverityBadge from "../components/common/SeverityBadge";
 import StatusBadge from "../components/common/StatusBadge";
 import EmptyState from "../components/common/EmptyState";
@@ -102,8 +103,11 @@ export default function IncidentManagement({ onSelectIncident, refreshKey }) {
                   >
                     <td className="px-4 py-2.5">
                       <div className="font-medium text-gray-100">{inc.title}</div>
-                      <div className="text-[11px] font-mono text-gray-500">
-                        {inc.id} · {inc.category}
+                      <div className="text-[11px] font-mono text-gray-500 flex flex-wrap items-center gap-2 mt-0.5">
+                        <span>{inc.id}</span>
+                        <span className="px-1.5 py-0.2 rounded bg-soc-panel border border-soc-borderBright text-[10px] text-soc-cyan">
+                          {getMitreLabel(inc.category)}
+                        </span>
                       </div>
                     </td>
                     <td className="px-4 py-2.5">
