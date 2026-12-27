@@ -6,6 +6,7 @@ from fastapi import APIRouter, HTTPException, Query
 from app.database import get_connection
 from app.services.explainer import generate_triage_recommendation
 from app.services.ioc_enrichment import enrich_incident_iocs
+from app.services.sla_engine import compute_incident_sla
 
 router = APIRouter(prefix="/api/incidents", tags=["Incidents"])
 
@@ -42,7 +43,18 @@ def list_incidents(
     """
     with get_connection() as conn:
         rows = conn.execute(query, params).fetchall()
-    return {"incidents": [dict(r) for r in rows], "total": len(rows)}
+    incidents = []
+    for r in rows:
+        item = dict(r)
+        item.update(
+            compute_incident_sla(
+                severity=item["severity"],
+                status=item["status"],
+                created_at=item["created_at"],
+            )
+        )
+        incidents.append(item)
+    return {"incidents": incidents, "total": len(incidents)}
 
 
 @router.get("/export/all")
@@ -114,8 +126,17 @@ def get_incident_detail(incident_id: str) -> dict:
         item["prompt_injection_detected"] = bool(item["prompt_injection_detected"])
         alerts.append(item)
 
+    inc_dict = dict(inc_row)
+    inc_dict.update(
+        compute_incident_sla(
+            severity=inc_dict["severity"],
+            status=inc_dict["status"],
+            created_at=inc_dict["created_at"],
+        )
+    )
+
     return {
-        "incident": dict(inc_row),
+        "incident": inc_dict,
         "alerts": alerts,
         "approval_ticket": dict(ticket_row) if ticket_row else None,
     }
