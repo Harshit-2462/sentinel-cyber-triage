@@ -45,6 +45,36 @@ def list_incidents(
     return {"incidents": [dict(r) for r in rows], "total": len(rows)}
 
 
+@router.get("/export/all")
+def export_shift_handoff_bundle() -> dict:
+    """Export a consolidated SOC shift-handoff JSON bundle of all incidents and decisions."""
+    with get_connection() as conn:
+        incidents = [
+            dict(r)
+            for r in conn.execute(
+                """
+                SELECT i.*, COUNT(ia.alert_id) AS alert_count,
+                       ar.status AS approval_status, ar.analyst_name, ar.rationale
+                FROM incidents i
+                LEFT JOIN incident_alerts ia ON ia.incident_id = i.id
+                LEFT JOIN approval_requests ar ON ar.incident_id = i.id
+                GROUP BY i.id
+                ORDER BY i.risk_score DESC, i.created_at DESC
+                """
+            ).fetchall()
+        ]
+        injections_detected = conn.execute(
+            "SELECT COUNT(*) FROM alerts WHERE prompt_injection_detected = 1"
+        ).fetchone()[0]
+
+    return {
+        "bundle_type": "sentinel_soc_shift_handoff",
+        "total_incidents": len(incidents),
+        "prompt_injections_quarantined": injections_detected,
+        "incidents": incidents,
+    }
+
+
 @router.get("/{incident_id}")
 def get_incident_detail(incident_id: str) -> dict:
     """Return full incident details, correlated alerts timeline, and approval status."""
