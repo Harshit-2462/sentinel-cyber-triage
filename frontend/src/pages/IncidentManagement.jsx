@@ -49,8 +49,44 @@ export default function IncidentManagement({ onSelectIncident, refreshKey }) {
     }
   };
 
+  const criticalCount = incidents.filter((i) => i.severity === "CRITICAL").length;
+  const highCount = incidents.filter((i) => i.severity === "HIGH").length;
+  const pendingCount = incidents.filter((i) => i.status === "PENDING_APPROVAL").length;
+  const resolvedCount = incidents.filter((i) => i.status === "RESOLVED").length;
+
   return (
     <div className="space-y-4">
+      <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 text-xs font-mono">
+        <button
+          onClick={() => setSeverity(severity === "CRITICAL" ? "ALL" : "CRITICAL")}
+          className="bg-soc-surface border border-red-500/30 rounded-lg px-3 py-2 flex items-center justify-between hover:bg-red-500/10 transition-colors"
+        >
+          <span className="text-red-300">CRITICAL</span>
+          <strong className="text-red-400 tabular-nums">{criticalCount}</strong>
+        </button>
+        <button
+          onClick={() => setSeverity(severity === "HIGH" ? "ALL" : "HIGH")}
+          className="bg-soc-surface border border-orange-500/30 rounded-lg px-3 py-2 flex items-center justify-between hover:bg-orange-500/10 transition-colors"
+        >
+          <span className="text-orange-300">HIGH</span>
+          <strong className="text-orange-400 tabular-nums">{highCount}</strong>
+        </button>
+        <button
+          onClick={() => setStatus(status === "PENDING_APPROVAL" ? "ALL" : "PENDING_APPROVAL")}
+          className="bg-soc-surface border border-amber-500/30 rounded-lg px-3 py-2 flex items-center justify-between hover:bg-amber-500/10 transition-colors"
+        >
+          <span className="text-amber-300">PENDING</span>
+          <strong className="text-amber-400 tabular-nums">{pendingCount}</strong>
+        </button>
+        <button
+          onClick={() => setStatus(status === "RESOLVED" ? "ALL" : "RESOLVED")}
+          className="bg-soc-surface border border-emerald-500/30 rounded-lg px-3 py-2 flex items-center justify-between hover:bg-emerald-500/10 transition-colors"
+        >
+          <span className="text-emerald-300">RESOLVED</span>
+          <strong className="text-emerald-400 tabular-nums">{resolvedCount}</strong>
+        </button>
+      </div>
+
       <div className="bg-soc-surface border border-soc-border rounded-lg p-3 flex flex-wrap items-center gap-3">
         <div className="relative flex-1 min-w-[220px]">
           <Search className="w-3.5 h-3.5 text-gray-400 absolute left-3 top-1/2 -translate-y-1/2" />
