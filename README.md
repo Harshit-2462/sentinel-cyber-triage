@@ -107,8 +107,9 @@ npm --prefix frontend run build
 ```
 
 ## 11. Deployment
-- **Render Blueprint:** Includes [`render.yaml`](render.yaml) to build the React frontend and serve both UI and API from a single FastAPI service.
-- **Public URL / Demo:** Deploy via Render Web Service or expose the local FastAPI + built frontend via Cloudflare Tunnel (`cloudflared tunnel --url http://127.0.0.1:8000`).
+- **Live Production URL (Vercel Full-Stack):** https://sentinel-cyber-triage.vercel.app
+- **API Health Check:** https://sentinel-cyber-triage.vercel.app/api/health
+- **Render Blueprint (Alternative):** Includes [`render.yaml`](render.yaml) to build the React frontend and serve both UI and API from a single FastAPI service.
 
 ## 12. Screenshots & Demo Flow
 See [`docs/DEMO_GUIDE.md`](docs/DEMO_GUIDE.md) for the complete 5–7 minute hackathon presentation script and live walkthrough.
