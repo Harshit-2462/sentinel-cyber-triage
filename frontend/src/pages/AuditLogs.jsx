@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from "react";
-import { ShieldAlert } from "lucide-react";
+import { Search, ShieldAlert } from "lucide-react";
 import { sentinelApi } from "../api/sentinelApi";
 import EmptyState from "../components/common/EmptyState";
 import LoadingSkeleton from "../components/common/LoadingSkeleton";
@@ -28,8 +28,27 @@ const ACTION_BADGE_COLORS = {
 export default function AuditLogs({ refreshKey }) {
   const [events, setEvents] = useState([]);
   const [action, setAction] = useState("ALL");
+  const [search, setSearch] = useState("");
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
+
+  const filteredEvents = events.filter((ev) => {
+    if (!search.trim()) return true;
+    const q = search.toLowerCase();
+    return (
+      ev.actor.toLowerCase().includes(q) ||
+      ev.target_id.toLowerCase().includes(q) ||
+      ev.details.toLowerCase().includes(q) ||
+      ev.action.toLowerCase().includes(q)
+    );
+  });
+
+  const injectionCount = events.filter(
+    (e) => e.action === "PROMPT_INJECTION_DETECTED"
+  ).length;
+  const humanDecisionCount = events.filter((e) =>
+    ["TICKET_APPROVED", "TICKET_REJECTED", "TICKET_NEEDS_REVIEW"].includes(e.action)
+  ).length;
 
   const loadAudit = useCallback(async () => {
     setLoading(true);
@@ -51,30 +70,51 @@ export default function AuditLogs({ refreshKey }) {
   return (
     <div className="space-y-4">
       <div className="bg-soc-surface border border-soc-border rounded-lg p-3 flex flex-wrap items-center justify-between gap-3">
-        <div className="text-xs text-gray-400 font-mono">
-          Immutable Security & Analyst Decision Ledger
+        <div className="flex flex-wrap items-center gap-2 text-[11px] font-mono">
+          <span className="px-2 py-1 rounded bg-soc-bg border border-soc-border text-gray-300 tabular-nums">
+            Events: <strong className="text-soc-cyan">{events.length}</strong>
+          </span>
+          <span className="px-2 py-1 rounded bg-red-500/10 border border-red-500/30 text-red-300 tabular-nums">
+            Injections Blocked: <strong>{injectionCount}</strong>
+          </span>
+          <span className="px-2 py-1 rounded bg-emerald-500/10 border border-emerald-500/30 text-emerald-300 tabular-nums">
+            Human Decisions: <strong>{humanDecisionCount}</strong>
+          </span>
         </div>
-        <select
-          value={action}
-          onChange={(e) => setAction(e.target.value)}
-          className="bg-soc-bg border border-soc-border rounded-md px-2.5 py-1.5 text-xs font-mono text-gray-200 focus:outline-none focus:border-soc-cyan"
-        >
-          {ACTION_FILTERS.map((act) => (
-            <option key={act} value={act}>
-              {act === "ALL" ? "All Event Types" : act}
-            </option>
-          ))}
-        </select>
+
+        <div className="flex flex-wrap items-center gap-2">
+          <div className="relative min-w-[200px]">
+            <Search className="w-3.5 h-3.5 text-gray-400 absolute left-2.5 top-1/2 -translate-y-1/2" />
+            <input
+              type="text"
+              value={search}
+              onChange={(e) => setSearch(e.target.value)}
+              placeholder="Search actor, ID, details..."
+              className="w-full bg-soc-bg border border-soc-border rounded-md pl-8 pr-3 py-1.5 text-xs text-gray-100 placeholder-gray-500 focus:outline-none focus:border-soc-cyan"
+            />
+          </div>
+          <select
+            value={action}
+            onChange={(e) => setAction(e.target.value)}
+            className="bg-soc-bg border border-soc-border rounded-md px-2.5 py-1.5 text-xs font-mono text-gray-200 focus:outline-none focus:border-soc-cyan"
+          >
+            {ACTION_FILTERS.map((act) => (
+              <option key={act} value={act}>
+                {act === "ALL" ? "All Event Types" : act}
+              </option>
+            ))}
+          </select>
+        </div>
       </div>
 
       {loading ? (
         <LoadingSkeleton rows={6} />
       ) : error ? (
         <EmptyState isError title="Failed to load audit logs" description={error} onRetry={loadAudit} />
-      ) : events.length === 0 ? (
+              ) : filteredEvents.length === 0 ? (
         <EmptyState
-          title="No audit events recorded"
-          description="Load synthetic alerts or review a ticket to populate the immutable audit trail."
+          title="No matching audit events"
+          description="Try clearing your search or load synthetic alerts to populate the audit trail."
         />
       ) : (
         <div className="bg-soc-surface border border-soc-border rounded-lg overflow-hidden">
@@ -90,7 +130,7 @@ export default function AuditLogs({ refreshKey }) {
                 </tr>
               </thead>
               <tbody className="divide-y divide-soc-border">
-                {events.map((ev) => {
+                {filteredEvents.map((ev) => {
                   const badgeStyle =
                     ACTION_BADGE_COLORS[ev.action] ||
                     "bg-soc-panel text-soc-cyan border-soc-borderBright";
