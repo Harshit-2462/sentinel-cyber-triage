@@ -1,7 +1,7 @@
 """Alert ingestion and listing endpoints."""
 
 import json
-from fastapi import APIRouter, Query
+from fastapi import APIRouter, HTTPException, Query
 
 from app.database import get_connection
 from app.schemas import AlertCreateRequest
@@ -12,6 +12,7 @@ from app.services.ingestor import (
     ingest_synthetic_dataset,
     seed_playbooks_from_catalog,
 )
+from app.services.scenario_generator import build_scenario_alerts
 
 router = APIRouter(prefix="/api/alerts", tags=["Alerts"])
 
@@ -110,3 +111,27 @@ def reset_demo_state() -> dict:
         playbooks_seeded = seed_playbooks_from_catalog(conn)
 
     return {"reset": True, "playbooks_seeded": playbooks_seeded}
+
+
+@router.post("/simulate-scenario")
+def simulate_tabletop_scenario(scenario: str = Query(..., description="brute_force, phishing, or prompt_injection")) -> dict:
+    """Inject an on-demand synthetic tabletop scenario, correlate it, and queue review."""
+    try:
+        alerts = build_scenario_alerts(scenario)
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
+
+    with get_connection() as conn:
+        seed_playbooks_from_catalog(conn)
+        for alert in alerts:
+            ingest_alert(conn, alert)
+        conn.commit()
+        incidents = correlate_new_alerts(conn)
+        tickets = [create_approval_ticket(conn, inc["id"]) for inc in incidents]
+
+    return {
+        "scenario": scenario,
+        "alerts_ingested": len(alerts),
+        "incidents_created": len(incidents),
+        "tickets_created": len(tickets),
+    }
