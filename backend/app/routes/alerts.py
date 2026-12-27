@@ -95,3 +95,18 @@ def load_synthetic_batch() -> dict:
         "incidents_created": len(incidents),
         "tickets_created": tickets_created,
     }
+
+
+@router.post("/reset-demo")
+def reset_demo_state() -> dict:
+    """Clear synthetic alerts/incidents/tickets and re-seed curated playbooks for a fresh demo."""
+    with get_connection() as conn:
+        conn.execute("DELETE FROM approval_requests")
+        conn.execute("DELETE FROM incident_alerts")
+        conn.execute("DELETE FROM incidents")
+        conn.execute("DELETE FROM alerts")
+        conn.execute("DELETE FROM audit_logs")
+        conn.commit()
+        playbooks_seeded = seed_playbooks_from_catalog(conn)
+
+    return {"reset": True, "playbooks_seeded": playbooks_seeded}

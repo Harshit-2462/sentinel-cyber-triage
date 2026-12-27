@@ -72,6 +72,21 @@ export default function App() {
     }
   };
 
+  const handleResetDemo = async () => {
+    setIsLoadingBatch(true);
+    setBannerMessage("");
+    try {
+      await sentinelApi.resetDemo();
+      setSelectedIncidentId("");
+      setBannerMessage("Demo state reset. Click 'Load Synthetic Alerts' to replay.");
+      await fetchOverview();
+    } catch (err) {
+      setError(err.message || "Failed to reset demo.");
+    } finally {
+      setIsLoadingBatch(false);
+    }
+  };
+
   return (
     <AppShell
       activePage={activePage}
@@ -84,6 +99,7 @@ export default function App() {
       onDismissBanner={() => setBannerMessage("")}
       onNavigate={setActivePage}
       onLoadSynthetic={handleLoadSynthetic}
+      onResetDemo={handleResetDemo}
       onRefresh={fetchOverview}
     >
       {activePage === "overview" ? (

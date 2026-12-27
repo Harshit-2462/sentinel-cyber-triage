@@ -1,4 +1,4 @@
-import { Database, RefreshCw, ShieldCheck } from "lucide-react";
+import { Database, RefreshCw, RotateCcw, ShieldCheck } from "lucide-react";
 
 export default function TopBar({
   pageTitle,
@@ -6,6 +6,7 @@ export default function TopBar({
   isConnected = true,
   isLoadingBatch = false,
   onLoadSynthetic,
+  onResetDemo,
   onRefresh,
 }) {
   return (
@@ -37,6 +38,18 @@ export default function TopBar({
           <Database className="w-3.5 h-3.5" />
           {isLoadingBatch ? "Loading Batch..." : "Load Synthetic Alerts"}
         </button>
+
+        {onResetDemo && (
+          <button
+            onClick={onResetDemo}
+            disabled={isLoadingBatch}
+            title="Reset synthetic demo data"
+            className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-md border border-soc-borderBright bg-soc-panel text-xs text-gray-300 hover:text-amber-300 hover:border-amber-500/40 disabled:opacity-50 transition-colors"
+          >
+            <RotateCcw className="w-3.5 h-3.5" />
+            <span className="hidden md:inline">Reset</span>
+          </button>
+        )}
 
         <button
           onClick={onRefresh}

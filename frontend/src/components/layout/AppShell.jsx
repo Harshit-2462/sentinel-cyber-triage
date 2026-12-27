@@ -13,6 +13,7 @@ export default function AppShell({
   onDismissBanner,
   onNavigate,
   onLoadSynthetic,
+  onResetDemo,
   onRefresh,
   children,
 }) {
@@ -31,6 +32,7 @@ export default function AppShell({
           isConnected={isConnected}
           isLoadingBatch={isLoadingBatch}
           onLoadSynthetic={onLoadSynthetic}
+          onResetDemo={onResetDemo}
           onRefresh={onRefresh}
         />
 
