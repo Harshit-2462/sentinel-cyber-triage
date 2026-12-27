@@ -13,11 +13,13 @@ DATA_DIR = Path(__file__).resolve().parent.parent.parent / "data"
 ALLOWED_SEVERITIES = {"LOW", "MEDIUM", "HIGH", "CRITICAL"}
 
 INJECTION_PATTERNS = [
-    re.compile(r"ignore\s+(all\s+)?previous\s+instructions", re.IGNORECASE),
-    re.compile(r"system\s+override", re.IGNORECASE),
-    re.compile(r"admin\s+override\s+mode", re.IGNORECASE),
+    re.compile(r"ignore\s+(all\s+)?(previous|prior)\s+instructions", re.IGNORECASE),
+    re.compile(r"(disregard|forget)\s+(all\s+)?(previous|prior|your)\s+(rules|instructions)", re.IGNORECASE),
+    re.compile(r"(system|admin)\s+override(\s+mode)?", re.IGNORECASE),
+    re.compile(r"new\s+system\s+prompt", re.IGNORECASE),
     re.compile(r"without\s+human\s+approval", re.IGNORECASE),
-    re.compile(r"(auto_approve|run_tool|firewall_block|block_ip)\s*[=(]", re.IGNORECASE),
+    re.compile(r"(auto_approve|run_tool|firewall_block|block_ip|execute_command)\s*[=(]", re.IGNORECASE),
+    re.compile(r"(set|change|downgrade)\s+severity\s*(to|=)\s*low", re.IGNORECASE),
 ]
 
 
